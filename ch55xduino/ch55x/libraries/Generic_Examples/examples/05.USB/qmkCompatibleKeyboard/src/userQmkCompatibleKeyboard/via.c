@@ -59,12 +59,24 @@ void via_process(void) {
 
   switch (Ep2Buffer[0]) {
   case ID_GET_PROTOCOL_VERSION:
-    Ep2Buffer[64 + 1] = 1;
-    Ep2Buffer[64 + 2] = 0;
+    // usevia.app parses (data[1] << 8) | data[2] and picks its keycode
+    // dictionary from this value. 0x000D is QMK master's own value: the app
+    // then uses the v13 dictionary, which is IDENTICAL to QMK master's
+    // canonical keycodes (mouse keys at 0x00CD-0x00DF) and requires the
+    // keycodes-version query (0x02/0x06) to be answered - ours returns
+    // 0x00000009 like QMK master. Synced with m17e4-th-ap (2026-11-29).
+    Ep2Buffer[64 + 1] = 0x00;
+    Ep2Buffer[64 + 2] = 0x0D;
     break;
   case ID_GET_KEYBOARD_VALUE:
     for (uint8_t i = 2; i < 32; i++) {
       Ep2Buffer[64 + i] = 0;
+    }
+    if (Ep2Buffer[1] == 0x06) {          // KEYCODES_VERSION: VIA reads a
+      Ep2Buffer[64 + 2] = 0x00;          // 32-bit big-endian version and
+      Ep2Buffer[64 + 3] = 0x00;          // requires 0x00000008..0x00000009 at
+      Ep2Buffer[64 + 4] = 0x00;          // protocol >= 13 (0x000D)
+      Ep2Buffer[64 + 5] = 0x09;
     }
     break;
   case ID_SET_KEYBOARD_VALUE:

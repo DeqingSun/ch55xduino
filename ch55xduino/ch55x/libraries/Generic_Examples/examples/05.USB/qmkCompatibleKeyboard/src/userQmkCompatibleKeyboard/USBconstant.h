@@ -15,7 +15,13 @@
 
 #define KEYBOARD_EPADDR 0x81
 #define KEYBOARD_LED_EPADDR 0x01
-#define KEYBOARD_MOUSE_EPSIZE 9
+// EP1 IN/OUT wMaxPacketSize. The keyboard/consumer INPUT reports are 9 bytes
+// (report ID + 8), but 9 is NOT a power of two: xHCI hosts only accept
+// power-of-two interrupt wMaxPacketSize values (8/16/32/64), clamp 9 down to
+// 8, and then reject every 9-byte IN packet without a handshake - the armed
+// report is never taken and the keyboard appears dead on Intel xHCI machines.
+// 16 = power of two >= 9. (Found via endpoint telemetry on 2026-11-28.)
+#define KEYBOARD_MOUSE_EPSIZE 16
 #define RAW_IN_EPADDR 0x82
 #define RAW_OUT_EPADDR 0x02
 #define RAW_EPSIZE 32

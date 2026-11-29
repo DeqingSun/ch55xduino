@@ -295,6 +295,13 @@ enum qk_keycode_defines {
     KC_ASSISTANT = 0x00C0,
     KC_MISSION_CONTROL = 0x00C1,
     KC_LAUNCHPAD = 0x00C2,
+    // Mouse keycodes: QMK master's canonical values (QK_MOUSE_CURSOR_* at
+    // 0x00CD-0x00D0, buttons 0x00D1-0x00D8, wheel 0x00D9-0x00DC, accel
+    // 0x00DD-0x00DF). These are ALSO the VIA app's v11-v13 dictionary values,
+    // so usevia.app displays them by name and its remaps write exactly these.
+    // History: 0x00F0-0x00FF is the pre-2023 QMK layout that only the VIA
+    // <=10 dictionaries carry, and 0x00E8-0x00FB was never a QMK layout at
+    // all (0xE0-0xE7 are the modifiers).
     QK_MOUSE_CURSOR_UP = 0x00CD,
     QK_MOUSE_CURSOR_DOWN = 0x00CE,
     QK_MOUSE_CURSOR_LEFT = 0x00CF,
@@ -1544,3 +1551,17 @@ enum qk_keycode_defines {
 #define QUANTUM_KEYCODE_RANGE               QK_BOOTLOADER ... QK_LAYER_LOCK
 #define KB_KEYCODE_RANGE                    QK_KB_0 ... QK_KB_31
 #define USER_KEYCODE_RANGE                  QK_USER_0 ... QK_USER_31
+
+// Mouse keycode aliases (QMK names). QMK master's canonical mouse keycodes
+// (QK_MOUSE_CURSOR_* = 0x00CD-0x00DF above) ARE the VIA app's v11-v13
+// dictionary values, so usevia.app displays them by name and its remaps write
+// exactly these values - provided the firmware reports VIA protocol >= 0x000B
+// (this stack reports 0x000D, QMK master's own value). Synced with
+// m17e4-th-ap (2026-11-29).
+#define KC_MS_UP    QK_MOUSE_CURSOR_UP
+#define KC_MS_DOWN  QK_MOUSE_CURSOR_DOWN
+#define KC_MS_LEFT  QK_MOUSE_CURSOR_LEFT
+#define KC_MS_RIGHT QK_MOUSE_CURSOR_RIGHT
+#define KC_MS_BTN1  QK_MOUSE_BUTTON_1
+#define KC_MS_BTN2  QK_MOUSE_BUTTON_2
+#define KC_MS_BTN3  QK_MOUSE_BUTTON_3

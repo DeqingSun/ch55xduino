@@ -80,8 +80,14 @@ uint8_t USB_EP1_send(__data uint8_t reportID) {
   while (UpPoint1_Busy) { // wait for 250ms or give up
     waitWriteCount++;
     delayMicroseconds(5);
-    if (waitWriteCount >= 50000)
-      return 0;
+    if (waitWriteCount >= 50000) {
+      // Self-heal: a chip reset clears the endpoint SFRs (report disarmed)
+      // but NOT RAM, so a stale busy flag would block EP1 forever. The host
+      // takes whatever report is armed next, so clearing and continuing to
+      // arm is safe.
+      UpPoint1_Busy = 0;
+      break;
+    }
   }
 
   if (reportID == 1) {
@@ -134,8 +140,10 @@ uint8_t USB_EP2_send() {
   while (UpPoint2_Busy) { // wait for 250ms or give up
     waitWriteCount++;
     delayMicroseconds(5);
-    if (waitWriteCount >= 50000)
-      return 0;
+    if (waitWriteCount >= 50000) {
+      UpPoint2_Busy = 0; // self-heal, same rationale as EP1 above
+      break;
+    }
   }
 
   __data uint8_t usbIntCopy;
