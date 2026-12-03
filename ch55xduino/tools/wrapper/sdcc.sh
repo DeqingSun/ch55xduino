@@ -90,34 +90,46 @@ fi
 # Preprocessor runs (library detection and prototype generation).
 # Arduino CLI >=1.5 passes *.cpp.merged sources and gcc-style -MMD/-MF flags
 # that SDCC does not support the same way.
+#
+# NOTE: on Windows this script is executed by busybox ash (see
+# compiler.wrapper.path.windows in platform.txt), so this file has to stay
+# POSIX sh compatible: no bash arrays ( FILTERED_ARGS=() / ${FILTERED_ARGS[@]} ).
 if [ "$MARK" = "re12" ]; then
-	FILTERED_ARGS=()
+	ARGC_BEFORE=$#
 	skip_next=0
+	# "for" expands its word list exactly once, so rebuilding "$@" here is safe
 	for arg in "$@"; do
 		if [ $skip_next -eq 1 ]; then
 			skip_next=0
 			continue
 		fi
 		case "$arg" in
-			-c|-MMD|-MF)
+			-c|-MMD)
+				# standalone switches: drop them without eating the next argument
+				continue
+				;;
+			-MF)
+				# -MF <file>: the following filename has to be dropped as well
 				skip_next=1
 				continue
 				;;
 		esac
-		FILTERED_ARGS+=("$arg")
+		set -- "$@" "$arg"
 	done
+	# throw away the original arguments, keep only the filtered ones
+	shift $ARGC_BEFORE
 
 	case "$SRC" in
 		*.cpp.merged)
-			"$SDCC" "${FILTERED_ARGS[@]}" -x c "$SRC" -o "$OBJ"
+			"$SDCC" "$@" -x c "$SRC" -o "$OBJ"
 			exit $?
 			;;
 		*.cpp)
-			"$SDCC" "${FILTERED_ARGS[@]}" -x c --include dummy_variable_main.h "$SRC" -o "$OBJ"
+			"$SDCC" "$@" -x c --include dummy_variable_main.h "$SRC" -o "$OBJ"
 			exit $?
 			;;
 		*.c)
-			"$SDCC" "${FILTERED_ARGS[@]}" "$SRC" -o "$OBJ"
+			"$SDCC" "$@" "$SRC" -o "$OBJ"
 			exit $?
 			;;
 	esac
